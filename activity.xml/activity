@@ -1,0 +1,325 @@
+activity.main
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    android:background="#EEEEEE" >
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewMenu"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="8dp" />
+
+</LinearLayout>
+
+
+slash_screen.xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".SplashScreenActivity">
+
+    <ImageView
+        android:id="@+id/imgLogo"
+        android:layout_width="250dp"
+        android:layout_height="250dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/logocafee"
+        app:layout_constraintBottom_toTopOf="@+id/progress"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.496"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imgLogo" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+spashscreen.activity.java
+package com.example.myandroidcafe;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.WindowManager;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class SplashScreenActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setFlags(
+                WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        setContentView(R.layout.splash_screen);
+
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            Intent intent = new Intent(SplashScreenActivity.this, MainActivity.class);
+            startActivity(intent);
+            finish();
+        }, 5000);
+
+
+    }
+}
+
+
+detail.activity.java
+package com.example.myandroidcafe;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class DetailActivity extends AppCompatActivity {
+
+    private int quantity = 1; // เริ่มต้นที่ 1 ชิ้น
+    private double unitPrice = 0.0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_detail);
+
+        ImageView imgDetail = findViewById(R.id.imgDetail);
+        TextView tvDetailName = findViewById(R.id.tvDetailName);
+        TextView tvDetailDesc = findViewById(R.id.tvDetailDesc);
+        TextView tvQuantity = findViewById(R.id.tvQuantity);
+        TextView tvTotalPrice = findViewById(R.id.tvTotalPrice);
+        Button btnMinus = findViewById(R.id.btnMinus);
+        Button btnPlus = findViewById(R.id.btnPlus);
+
+        // 1. รับข้อมูลที่ส่งมาจากหน้าแรกผ่าน Intent
+        Intent intent = getIntent();
+        String name = intent.getStringExtra("MENU_NAME");
+        String desc = intent.getStringExtra("MENU_DESC");
+        unitPrice = intent.getDoubleExtra("MENU_PRICE", 0.0);
+        int imageRes = intent.getIntExtra("MENU_IMAGE", 0);
+
+        // 2. นำข้อมูลไปแสดงผลบนหน้าจอ
+        tvDetailName.setText(name);
+        tvDetailDesc.setText(desc);
+        imgDetail.setImageResource(imageRes);
+        updatePrice(tvTotalPrice);
+
+        // 3. เขียนเงื่อนไขปุ่มกดเพิ่ม/ลด
+        btnPlus.setOnClickListener(v -> {
+            quantity++;
+            tvQuantity.setText(String.valueOf(quantity));
+            updatePrice(tvTotalPrice);
+        });
+
+        btnMinus.setOnClickListener(v -> {
+            if (quantity > 1) { // ห้ามน้อยกว่า 1 ชิ้น
+                quantity--;
+                tvQuantity.setText(String.valueOf(quantity));
+                updatePrice(tvTotalPrice);
+            }
+        });
+    }
+
+    // ฟังก์ชันสำหรับอัปเดตราคารวม
+    private void updatePrice(TextView tvTotalPrice) {
+        double total = quantity * unitPrice;
+        tvTotalPrice.setText("ราคารวม: " + total + " บาท");
+    }
+}
+
+mainactivity.java
+package com.example.myandroidcafe;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        RecyclerView recyclerView = findViewById(R.id.recyclerViewMenu);
+        
+        // กำหนดให้แสดงผลแบบตาราง 2 คอลัมน์
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 2)); 
+
+        // สร้างข้อมูลเมนูจำลอง
+        List<FoodMenu> myMenu = new ArrayList<>();
+        myMenu.add(new FoodMenu("Coffee", "กาแฟคั่วเข้มสูตรลับเฉพาะของร้าน หอมกรุ่น ดื่มแล้วตื่นแน่นอน", 55.0, R.drawable.coffee));
+        myMenu.add(new FoodMenu("steak", "สเต็กเนื้อหมูนุ่มพร้อมน้ำสลัดไขมันต่ำ แคลอรี่น้อยแต่อิ่มท้อง", 89.0, R.drawable.steak));
+        myMenu.add(new FoodMenu("Spagehetti", "สปาเก็ตตี้ เส้นเหนียวหนึบ", 60.0, R.drawable.spagetti));
+        myMenu.add(new FoodMenu("Ice tea", "ชาเขียวมัทฉะแท้ผสมนมสด หวานน้อยกลมกล่อม", 65.0, R.drawable.icetea));
+
+        MenuAdapter adapter = new MenuAdapter(this, myMenu);
+        recyclerView.setAdapter(adapter);
+    }
+}
+
+foodmanu.java
+package com.example.myandroidcafe;
+
+public class FoodMenu {
+    private String name;
+    private String description;
+    private double price;
+    private int imageResource;
+
+    public FoodMenu(String name, String description, double price, int imageResource) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.imageResource = imageResource;
+    }
+
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public double getPrice() { return price; }
+    public int getImageResource() { return imageResource; }          
+          
+
+item.menu.xml
+          
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <ImageView
+            android:id="@+id/imgMenu"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/tvMenuName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvMenuPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FF5722"
+            android:textSize="14sp" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
+          
+
+manu adaption.java
+ package com.example.myandroidcafe;
+
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.myandroidcafe.R;
+
+import java.util.List;
+
+public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder> {
+
+    private Context context;
+    private List<FoodMenu> menuList;
+
+    public MenuAdapter(Context context, List<FoodMenu> menuList) {
+        this.context = context;
+        this.menuList = menuList;
+    }
+
+    @NonNull
+    @Override
+    public MenuViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_menu, parent, false);
+        return new MenuViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull MenuViewHolder holder, int position) {
+        FoodMenu menu = menuList.get(position);
+        holder.tvMenuName.setText(menu.getName());
+        holder.tvMenuPrice.setText(menu.getPrice() + " บาท");
+        holder.imgMenu.setImageResource(menu.getImageResource());
+
+        // เมื่อกดที่เมนูอาหาร จะส่งข้อมูลข้ามไปยัง DetailActivity
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, DetailActivity.class);
+            intent.putExtra("MENU_NAME", menu.getName());
+            intent.putExtra("MENU_DESC", menu.getDescription());
+            intent.putExtra("MENU_PRICE", menu.getPrice());
+            intent.putExtra("MENU_IMAGE", menu.getImageResource());
+            context.startActivity(intent); // สั่งเปิดหน้าจอใหม่
+        });
+    }
+
+    @Override
+    public int getItemCount() { return menuList.size(); }
+
+    public class MenuViewHolder extends RecyclerView.ViewHolder {
+        TextView tvMenuName, tvMenuPrice;
+        ImageView imgMenu;
+
+        public MenuViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvMenuName = itemView.findViewById(R.id.tvMenuName);
+            tvMenuPrice = itemView.findViewById(R.id.tvMenuPrice);
+            imgMenu = itemView.findViewById(R.id.imgMenu);
+        }
+    }
+}         
+
+
+
+
+
